@@ -1,0 +1,12 @@
+tmp="$(mktemp -d)" &&
+  GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/artemnovitckii/claude-animation-skills.git "$tmp" &&
+  GIT_TERMINAL_PROMPT=0 git -C "$tmp" fetch -q --depth 1 origin 86f70106c9aeae1334184467da5776c533ada3bc &&
+  mkdir -p "$tmp/.git/info" &&
+  printf '* -filter -text -ident -working-tree-encoding\n' > "$tmp/.git/info/attributes" &&
+  git -C "$tmp" sparse-checkout set -- skills/stick-figure &&
+  GIT_TERMINAL_PROMPT=0 git -C "$tmp" checkout -q 86f70106c9aeae1334184467da5776c533ada3bc &&
+  [ -d "$tmp"/skills/stick-figure ] && [ -z "$(find "$tmp"/skills/stick-figure -type l)" ] &&
+  mkdir -p .claude/skills &&
+  mkdir .claude/skills/stick-figure &&
+  cp -R "$tmp"/skills/stick-figure/. .claude/skills/stick-figure/ &&
+  rm -rf "$tmp"
